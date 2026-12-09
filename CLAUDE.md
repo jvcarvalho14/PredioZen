@@ -57,7 +57,7 @@ cd prediozen
 
 Spring Boot 4.2.0 / Java 25 / Maven, pacote base `com.prediozen`, banco PostgreSQL. Hoje é só o esqueleto do Spring Initializr (apenas `PrediozenApplication`); ainda não há controllers, entidades ou migrations.
 
-- **Monólito modular** (ADR em `docs/adr/0001-monolito-modular.md`): módulos por domínio em `com.prediozen.{reservas,avisos,chamados,regimento}` mais `shared`. Um módulo não acessa repositórios/entidades/tabelas de outro; `shared` não depende de módulos de negócio. Novas decisões de arquitetura viram ADRs em `docs/adr/`, com trade-offs.
+- **Monólito modular** (ADR em `docs/adr/0001-monolito-modular.md`): módulos por domínio em `com.prediozen.{identidade,reservas,avisos,chamados,regimento}` mais `shared` (`identidade` é criado no M1). Tabelas e colunas da v1 em `docs/modelo-de-dados.md`. Um módulo não acessa repositórios/entidades/tabelas de outro; `shared` não depende de módulos de negócio. Novas decisões de arquitetura viram ADRs em `docs/adr/`, com trade-offs.
 - **Perfis**: `dev` é o padrão (`application-dev.properties`); `prod` (`application-prod.properties`) desliga o Docker Compose e lê `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` do ambiente.
 - **Banco sem datasource explícito em dev/testes**: a conexão vem por auto-configuração:
   - **Dev**: `spring-boot-docker-compose` lê `prediozen/compose.yaml` (Postgres 17, exposto no host na porta fixa 5433 para o DBeaver). Credenciais vêm de `prediozen/.env` (ignorado pelo git; copie de `.env.example`) — sem ele o compose falha.
