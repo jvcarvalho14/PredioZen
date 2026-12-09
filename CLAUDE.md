@@ -25,6 +25,8 @@ Backend em Java com Spring Boot, banco relacional como base principal e NoSQL on
 
 Frontend feito majoritariamente por você, onde eu possa escolher modelos de design utilizando inspirações da internet.
 
+Tambem já tenho o dominio comprado para o sistema, sendo ele prediozen.com.br.
+
 
 Critérios de decisão esperados do consultor
 
@@ -55,8 +57,10 @@ cd prediozen
 
 Spring Boot 4.2.0 / Java 25 / Maven, pacote base `com.prediozen`, banco PostgreSQL. Hoje é só o esqueleto do Spring Initializr (apenas `PrediozenApplication`); ainda não há controllers, entidades ou migrations.
 
-- **Banco sem datasource explícito**: `application.properties` só define o nome da app. A conexão vem por auto-configuração:
-  - **Dev**: `spring-boot-docker-compose` lê `prediozen/compose.yaml` (Postgres, db `mydatabase`, user `myuser`, senha `secret`, porta aleatória no host) e injeta a conexão.
+- **Monólito modular** (ADR em `docs/adr/0001-monolito-modular.md`): módulos por domínio em `com.prediozen.{reservas,avisos,chamados,regimento}` mais `shared`. Um módulo não acessa repositórios/entidades/tabelas de outro; `shared` não depende de módulos de negócio. Novas decisões de arquitetura viram ADRs em `docs/adr/`, com trade-offs.
+- **Perfis**: `dev` é o padrão (`application-dev.properties`); `prod` (`application-prod.properties`) desliga o Docker Compose e lê `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` do ambiente.
+- **Banco sem datasource explícito em dev/testes**: a conexão vem por auto-configuração:
+  - **Dev**: `spring-boot-docker-compose` lê `prediozen/compose.yaml` (Postgres 17, exposto no host na porta fixa 5433 para o DBeaver). Credenciais vêm de `prediozen/.env` (ignorado pelo git; copie de `.env.example`) — sem ele o compose falha.
   - **Testes**: `TestcontainersConfiguration` declara um `PostgreSQLContainer` com `@ServiceConnection`; `TestPrediozenApplication` reutiliza isso para rodar a app em dev com Testcontainers.
-- **Schema via Flyway** (`spring-boot-starter-flyway` + `flyway-database-postgresql`): as migrations devem ir em `src/main/resources/db/migration` (pasta ainda não criada). JPA/Hibernate é a camada de persistência (`spring-boot-starter-data-jpa`).
+- **Schema via Flyway** (`spring-boot-starter-flyway` + `flyway-database-postgresql`): as migrations devem ir em `src/main/resources/db/migration` (pasta criada, ainda sem migrations). JPA/Hibernate é a camada de persistência (`spring-boot-starter-data-jpa`).
 - **Boot 4 usa starters modulares**: web é `spring-boot-starter-webmvc` e cada starter tem seu par de teste (`spring-boot-starter-*-test`); ao adicionar uma capacidade, adicione também o starter de teste correspondente.

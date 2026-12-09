@@ -1,9 +1,9 @@
 services:
   postgres:
-    image: 'postgres:latest'
+    image: 'postgres:17'
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - 'POSTGRES_DB=${POSTGRES_DB:?defina POSTGRES_DB no .env (veja .env.example)}'
+      - 'POSTGRES_USER=${POSTGRES_USER:?defina POSTGRES_USER no .env (veja .env.example)}'
+      - 'POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env (veja .env.example)}'
     ports:
-      - '5432'
+      - '5433:5432'
